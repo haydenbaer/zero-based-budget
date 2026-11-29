@@ -35,7 +35,7 @@ long long Budget::unassigned() const {
 }
 
 bool Budget::setIncome(long long cents) {
-    if (cents < income - unassigned()) {
+    if (cents < 0 || cents > 100000000000LL || cents < income - unassigned()) {
         return false;
     }
     income = cents;
@@ -62,29 +62,44 @@ bool Budget::record(const std::string& name, long long cents) {
     if (index == categories.size() || cents <= 0) {
         return false;
     }
-    long long remaining = 100000000000LL;
-    for (const auto& transaction : transactions) {
-        if (transaction.category == index) {
-            remaining -= transaction.cents;
-        }
-    }
-    if (cents > remaining) {
+    // Keep the whole session total within the supported range.
+    if (cents > 100000000000LL - totalActivity()) {
         return false;
     }
     transactions.push_back({index, cents});
     return true;
 }
 
+long long Budget::totalActivity() const {
+    long long total = 0;
+    for (const auto& transaction : transactions) {
+        total += transaction.cents;
+    }
+    return total;
+}
+
+long long Budget::categoryActivity(std::size_t index) const {
+    long long total = 0;
+    for (const auto& transaction : transactions) {
+        if (transaction.category == index) {
+            total += transaction.cents;
+        }
+    }
+    return total;
+}
+
 void Budget::print() const {
     std::cout << "Income: " << money(income)
+              << "\nPlanned: " << money(income - unassigned())
+              << "\nTotal activity: " << money(totalActivity())
               << "\nUnassigned: " << money(unassigned()) << '\n';
+    if (income > 0 && unassigned() == 0) {
+        std::cout << "Every dollar has a job. The plan is fully assigned.\n";
+    } else {
+        std::cout << "Assign income to categories until Unassigned reaches $0.00.\n";
+    }
     for (std::size_t i = 0; i < categories.size(); ++i) {
-        long long spent = 0;
-        for (const auto& transaction : transactions) {
-            if (transaction.category == i) {
-                spent += transaction.cents;
-            }
-        }
+        const long long spent = categoryActivity(i);
         const auto& category = categories[i];
         std::cout << category.name << " | Planned: " << money(category.planned)
                   << " | Activity: " << money(spent)

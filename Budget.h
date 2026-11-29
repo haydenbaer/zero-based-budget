@@ -1,16 +1,8 @@
 #pragma once
+#include "Category.h"
+#include "Transaction.h"
 #include <string>
 #include <vector>
-
-struct Category {
-    std::string name;
-    long long planned = 0;
-};
-
-struct Transaction {
-    std::size_t category;
-    long long cents;
-};
 
 class Budget {
 public:
@@ -18,6 +10,8 @@ public:
     bool allocate(const std::string& name, long long cents);
     bool record(const std::string& name, long long cents);
     long long unassigned() const;
+    long long totalActivity() const;
+    long long categoryActivity(std::size_t index) const;
     void print() const;
 
 private:
