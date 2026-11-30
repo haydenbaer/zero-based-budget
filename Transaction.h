@@ -1,7 +1,7 @@
 #pragma once
 #include <cstddef>
 
-// The category index stays valid because categories are never removed.
+// category index stays valid since categories are not removed
 struct Transaction {
     std::size_t category;
     long long cents;

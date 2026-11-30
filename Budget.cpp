@@ -62,7 +62,7 @@ bool Budget::record(const std::string& name, long long cents) {
     if (index == categories.size() || cents <= 0) {
         return false;
     }
-    // Keep the whole session total within the supported range.
+    // keep the session total within the supported range
     if (cents > 100000000000LL - totalActivity()) {
         return false;
     }
