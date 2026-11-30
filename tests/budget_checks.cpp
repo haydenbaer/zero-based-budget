@@ -19,7 +19,7 @@ int main() {
     assert(budget.record("Groceries", 48000));
     assert(budget.totalActivity() == 48000);
     assert(budget.categoryActivity(1) == 48000);
-    // Spending changes actual balances but does not change the monthly plan.
+    // spending changes actual balances but not the monthly plan
     assert(budget.unassigned() == 0);
     assert(budget.allocate("Savings", 80000));
     assert(budget.unassigned() == 5000);
